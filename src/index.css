@@ -361,3 +361,21 @@ input[type="date"].date-input-modern::-webkit-calendar-picker-indicator {
   z-index: 40;
 }
 
+/* Classic Debit Wave Gradient Hero Balance Card */
+.hero-petrol-card {
+  background: linear-gradient(135deg, #15474D 0%, #1F6168 52%, #21676E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 26px rgba(21, 71, 77, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.glass-eye-btn {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.glass-eye-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+

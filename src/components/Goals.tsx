@@ -1011,15 +1011,23 @@ export default function Goals({ transactions = [], settings, onGoalUpdated }: Go
             <form onSubmit={handleSaveBudgetForm} className="space-y-3.5">
               <div className="space-y-1">
                 <label className="text-[10px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">Kategori Pengeluaran</label>
-                <select
-                  value={budgetCatSelect}
-                  onChange={e => setBudgetCatSelect(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
-                >
-                  {availableCategories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={budgetCatSelect}
+                    onChange={e => setBudgetCatSelect(e.target.value)}
+                    className="w-full appearance-none text-xs pl-2.5 pr-7 py-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
+                  >
+                    {availableCategories.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={2.2}
+                    className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]"
+                    aria-hidden="true"
+                  />
+                </div>
                 <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
                   * Kategori dapat dikelola di halaman Profil.
                 </p>

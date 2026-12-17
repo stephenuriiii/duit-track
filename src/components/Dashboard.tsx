@@ -50,6 +50,30 @@ export default function Dashboard({
   const overallBalance = useMemo(() => calculateOverallBalance(transactions, wallets), [transactions, wallets]);
   const walletBalances = useMemo(() => calculateWalletBalances(wallets, transactions), [wallets, transactions]);
 
+  const formattedBalanceNumber = useMemo(() => {
+    return new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(Math.abs(overallBalance));
+  }, [overallBalance]);
+
+  const [lastUpdatedTime, setLastUpdatedTime] = useState<string>(() => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  });
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setLastUpdatedTime(
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      );
+    };
+    updateClock();
+    const interval = setInterval(updateClock, 30000);
+    return () => clearInterval(interval);
+  }, [transactions, wallets]);
+
   const brokePrediction = useMemo(() => predictBrokeDate(transactions, overallBalance), [transactions, overallBalance]);
 
   const heatmapCells = useMemo(() => getHeatmapData(transactions), [transactions]);
@@ -102,6 +126,21 @@ export default function Dashboard({
       return next;
     });
   }, []);
+
+  const balanceFontSizeClass = useMemo(() => {
+    if (hideBalance) return 'text-[32px] leading-[38px]';
+    const effectiveLen = formattedBalanceNumber.length + (overallBalance < 0 ? 1 : 0);
+    if (effectiveLen >= 16) {
+      return 'text-[18px] leading-[24px] min-[390px]:text-[22px] min-[390px]:leading-[28px] sm:text-[26px] sm:leading-[32px]';
+    }
+    if (effectiveLen >= 13) {
+      return 'text-[22px] leading-[28px] min-[390px]:text-[26px] min-[390px]:leading-[32px] sm:text-[32px] sm:leading-[38px]';
+    }
+    if (effectiveLen >= 11) {
+      return 'text-[26px] leading-[32px] min-[380px]:text-[32px] min-[380px]:leading-[38px]';
+    }
+    return 'text-[32px] leading-[38px]';
+  }, [hideBalance, formattedBalanceNumber, overallBalance]);
 
   // GSAP Entrance Animations
   useEffect(() => {
@@ -269,35 +308,69 @@ export default function Dashboard({
         </div>
       </div>
 
-      {/* 2. Kartu Saldo Utama (Hero Card - Premium Solid Deep Teal) */}
-      <div id="balance-card" className="bg-[#1A434E] text-white p-5 rounded-2xl shadow-md flex justify-between items-center relative overflow-hidden">
-        <div>
-          <span className="text-[11px] font-medium text-teal-100/80 uppercase tracking-wider block">Sisa Saldo Tersedia</span>
-          <h1 className="text-3xl font-extrabold font-mono tracking-tight mt-1 text-white">
-            {hideBalance ? 'Rp ••••••' : formatRupiah(overallBalance)}
-          </h1>
-        </div>
-        <button
-          type="button"
-          onClick={toggleHideBalance}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggleHideBalance();
-            }
-          }}
-          aria-label={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
-          aria-pressed={hideBalance}
-          title={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
-          className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 text-teal-200 hover:text-white flex items-center justify-center shrink-0 border border-white/15 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-300/50"
+      {/* 2. Kartu Saldo Utama (Hero Card - Classic Debit Wave Gradient) */}
+      <section
+        id="balance-card"
+        aria-label="Ringkasan Saldo"
+        className="hero-petrol-card relative overflow-hidden rounded-3xl p-5 text-white"
+      >
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 358 156"
+          fill="none"
+          preserveAspectRatio="none"
         >
-          {hideBalance ? (
-            <EyeOff size={21} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <Eye size={21} strokeWidth={2} aria-hidden="true" />
-          )}
-        </button>
-      </div>
+          <path d="M128 156C184 114 246 84 358 92V156H128Z" fill="white" fillOpacity="0.06" />
+          <path d="M210 156C252 128 302 116 358 122V156H210Z" fill="white" fillOpacity="0.05" />
+        </svg>
+
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <span className="text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-white/95">
+              SISA SALDO TERSEDIA
+            </span>
+            <div className="flex items-baseline gap-1.5 pt-1 min-w-0">
+              <span className="text-[16px] leading-[22px] font-semibold text-white/95 shrink-0">
+                {!hideBalance && overallBalance < 0 ? '-Rp' : 'Rp'}
+              </span>
+              <h1 className={`${balanceFontSizeClass} font-bold tracking-[-0.02em] tabular-nums text-white min-w-0 truncate`}>
+                {hideBalance ? '••••••••' : formattedBalanceNumber}
+              </h1>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={toggleHideBalance}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleHideBalance();
+              }
+            }}
+            aria-label="Sembunyikan atau tampilkan saldo"
+            aria-pressed={hideBalance}
+            title={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
+            className="glass-eye-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40"
+          >
+            {hideBalance ? (
+              <EyeOff size={20} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Eye size={20} strokeWidth={2} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        <div className="relative z-10 mt-4 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-white min-w-0">
+            <WalletIcon size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+            <span className="text-[12px] leading-[16px] truncate">Semua Dompet</span>
+          </span>
+          <span className="text-[12px] leading-[16px] text-white/95 shrink-0 tabular-nums">
+            Diperbarui {lastUpdatedTime}
+          </span>
+        </div>
+      </section>
 
       {/* 2.5 Kartu Daftar Dompet (Wallet Carousel) */}
       {wallets.length > 0 && (

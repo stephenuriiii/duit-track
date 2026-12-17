@@ -236,3 +236,92 @@ Semua tahapan pekerjaan redesign tampilan telah **SELESAI (100%)** dan diverifik
    - Penyamaran nominal pada kartu saldo utama, wallet carousel, dan ringkasan bulanan saat `hideBalance` bernilai `true`.
 2. `PROGRESS.md`:
    - Dokumentasi lengkap hasil pengujian dan checklist tugas.
+
+
+---
+
+## 10. Revisi Lanjutan UI: Koreksi Scroll Transaksi Terbaru & Alignment Chevron Tanggal
+
+### Tujuan Perubahan:
+1. **Koreksi Scroll Transaksi Terbaru (`src/components/Dashboard.tsx`)**:
+   - Judul `"Transaksi Terbaru"` wajib selalu terlihat sepanjang waktu (`opacity-100`), tidak boleh menghilang saat di-scroll.
+   - Teks keterangan `"5 transaksi terakhir"` di sisi kanan header harus menghilang secara halus saat daftar digulir ke bawah (`scrollTop > 2`) dan muncul kembali saat kembali ke posisi paling atas (`scrollTop <= 2`), tanpa *layout shift* atau kedipan.
+   - Pertahankan maksimal 5 transaksi terakhir terurut tanggal & waktu terbaru, scrollbar tipis `.scrollbar-thin`, dan tinggi area proporsional (`max-h-[240px]`).
+2. **Penyelarasan Posisi Chevron Input Tanggal/Periode**:
+   - Jadikan dropdown `"Periode Analisis"` di `src/components/Statistics.tsx` (`right-2.5`, `pl-3 pr-7`, `ChevronDown size={13} strokeWidth={2.2}`, vertikal tengah) sebagai referensi visual utama.
+   - Samakan posisi, ukuran, alignment vertikal, dan jarak kanan Chevron pada dropdown `"Periode Budget"` di `src/components/Goals.tsx` dengan referensi `"Periode Analisis"`.
+   - Verifikasi indikator native `input[type="date"]` pada `src/components/TransactionModal.tsx` dan `src/components/Goals.tsx` (CSS `src/index.css`) agar jarak kanan proporsional dan fungsi date picker tidak berubah.
+
+### File yang Diperiksa & Status Pengerjaan:
+- [x] `src/components/Dashboard.tsx`: Direvisi & terverifikasi. Judul `"Transaksi Terbaru"` selalu terlihat (`opacity: 1`); teks `"5 transaksi terakhir"` menghilang halus (`opacity: 0`) saat `scrollTop > 2` dan muncul kembali saat `scrollTop <= 2`, dengan `0px` layout shift. Maksimal 5 transaksi terbaru terurut tanggal & `createdAt` dalam kontainer scrollable `max-h-[240px]` dengan `.scrollbar-thin`.
+- [x] `src/components/Statistics.tsx`: Diverifikasi sebagai referensi visual utama (`Periode Analisis`: `pl-3 pr-7`, `right-2.5` = `10px`, `ChevronDown size={13} strokeWidth={2.2}`, `top-1/2 -translate-y-1/2`).
+- [x] `src/components/Goals.tsx`: Diselaraskan & terverifikasi (`Periode Budget`: diubah dari `right-3 pr-8 size={14}` menjadi `right-2.5 pr-7 size={13} strokeWidth={2.2}`, identik dengan referensi `Periode Analisis`).
+- [x] `src/components/TransactionModal.tsx` & `src/index.css`: Indikator native `input[type="date"]::-webkit-calendar-picker-indicator` diselaraskan (`margin-right: 0px; cursor: pointer;` selaras dengan padding `p-2.5` = `10px` tanpa mengganggu interaksi date picker).
+
+### Hasil Pengujian Revisi Lanjutan:
+- `npm run lint` (`tsc --noEmit`): Lulus (exit code `0`).
+- `npm run build` (`vite build`): Lulus (exit code `0`, `dist/assets/index-K93gztzR.css` = `44.52 kB` / `44.522` bytes, `dist/assets/index-Vpd_Foow.js` = `720.90 kB` / `720.899` bytes).
+- Verifikasi headless browser (`vite preview`, viewport Mobile `390x844` & Desktop `1280x800`):
+  - Pada `scrollTop = 0`: `"Transaksi Terbaru"` `opacity: 1`, `"5 transaksi terakhir"` `opacity: 1`.
+  - Pada `scrollTop = 80`: `"Transaksi Terbaru"` tetap `opacity: 1`, `"5 transaksi terakhir"` menjadi `opacity: 0`.
+  - Kembali ke `scrollTop = 0`: `"5 transaksi terakhir"` kembali `opacity: 1`.
+  - Layout shift judul & daftar: `0px`; maksimal `5` transaksi terbaru tampil berurutan dengan scrollbar aktif (`scrollHeight: 362`, `clientHeight: 240`).
+  - Geometri Chevron pada `Periode Analisis` & `Periode Budget`: keduanya `rightOffset: 10px`, `13x13`, `verticalCenterDiff: 0px`.
+  - `input[type="date"]` pada modal transaksi tetap berfungsi normal (`2026-12-01`).
+  - `0` console/page errors.
+
+### Batasan Teknis & Keamanan Data (Terjaga 100%):
+- `src/db/indexedDB.ts`, nama/versi DB, object store, interface `Transaction`, LocalStorage, CRUD, backup/restore JSON, dan logika perhitungan saldo/statistik/budgeting/streak tidak diubah sama sekali.
+- Tidak ada penambahan dependensi npm, aset gambar, ikon baru, maupun font baru.
+- Tidak dilakukan deployment ke Vercel atau `git push` ke GitHub.
+
+---
+
+## 11. Perbaikan UI: Daftar Penuh Transaksi Terbaru & Chevron Input Tanggal
+
+### Ringkasan Perubahan:
+1. **Bagian Transaksi Terbaru pada Dashboard (`src/components/Dashboard.tsx`, `src/index.css`)**:
+   - Menghapus pembatasan `.slice(0, 5)` pada `recentTransactions` sehingga seluruh transaksi yang tersimpan ditampilkan tanpa batas jumlah data, tetap diurutkan dari yang paling baru ke paling lama (`date`, `createdAt`, `id` descending).
+   - Mempertahankan tinggi area daftar (`max-h-[240px]`) agar layout dashboard tetap proporsional dan tidak memanjang tanpa batas, dengan scroll vertikal (`overflow-y-auto overscroll-contain`).
+   - Mempertahankan heading **Transaksi Terbaru** di luar area scroll agar selalu terlihat saat daftar digulir (`opacity: 1`).
+   - Mengganti teks sublabel kanan dari **5 transaksi terakhir** menjadi **Semua transaksi** (tetap memudar halus saat digulir dan muncul kembali di posisi paling atas tanpa layout shift).
+   - Meningkatkan kenyamanan scrollbar `.scrollbar-thin` pada desktop dan mobile (`width: 6px`, `-webkit-overflow-scrolling: touch`, `touch-action: pan-y`).
+
+2. **Posisi & Tampilan Chevron Input Tanggal (`src/components/TransactionModal.tsx`, `src/components/Goals.tsx`, `src/index.css`)**:
+   - Menjadikan chevron dropdown **Periode Analisis** di `src/components/Statistics.tsx` sebagai referensi utama (`ChevronDown size={13} strokeWidth={2.2}`, `right-2.5` = `10px`, `top-1/2 -translate-y-1/2`, `text-[var(--color-text-primary)]`).
+   - Membungkus input tanggal **Tanggal** (`src/components/TransactionModal.tsx`) dan **Tanggal Mutasi** (`src/components/Goals.tsx`) dengan container `relative`, menambahkan kelas `date-input-modern appearance-none pl-2.5 pr-7 py-2.5` agar tetap menyatu dengan ukuran, padding, warna, dan border input yang ada, serta menampilkan `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`.
+   - Menambahkan aturan CSS `.date-input-modern::-webkit-calendar-picker-indicator` di `src/index.css` (`position: absolute; right: 0; top: 0; bottom: 0; width: 2rem; height: 100%; opacity: 0; cursor: pointer;`) sehingga ikon native kalender tidak bertumpuk secara visual dengan chevron, namun area klik kanan pada chevron tetap memicu native date picker dan perilaku pemilihan tanggal tidak berubah.
+
+### File yang Diubah:
+1. `src/components/Dashboard.tsx`: Hapus `.slice(0, 5)` pada `recentTransactions` dan ubah sublabel menjadi `Semua transaksi`.
+2. `src/index.css`: Perbarui `.scrollbar-thin` (`width: 6px`, `touch-action: pan-y`, `-webkit-overflow-scrolling: touch`) dan tambahkan rule `input[type="date"].date-input-modern`.
+3. `src/components/TransactionModal.tsx`: Tambahkan `ChevronDown` dari `lucide-react` dan selaraskan input tanggal `Tanggal` dengan referensi `Periode Analisis`.
+4. `src/components/Goals.tsx`: Selaraskan input tanggal `Tanggal Mutasi` dengan `ChevronDown` referensi `Periode Analisis`.
+5. `PROGRESS.md` & `CONTINUE-PROMPT.md`: Dokumentasi perubahan dan hasil verifikasi.
+
+### Hasil Pengujian:
+- `npm run lint` (`tsc --noEmit`): Lulus (exit code `0`).
+- `npm run build` (`vite build`): Lulus (exit code `0`, `dist/assets/index-CpS83AHr.css` = `44.77 kB`, `dist/assets/index-BgLfx1wJ.js` = `721.44 kB`).
+- Verifikasi headless browser (Edge CDP terhadap `vite preview`) pada viewport Desktop (`1280x800`) dan Mobile (`390x844`):
+  - **Transaksi Terbaru** (diuji dengan 12 transaksi di desktop & 13 transaksi di mobile, serta 7 transaksi via UI):
+    - Seluruh transaksi tampil berurutan dari terbaru ke terlama (`scrollHeight`: `880px` desktop / `954px` mobile, `clientHeight`: `240px`).
+    - Scroll ke item paling lama berfungsi lancar (`scrollTop` mencapai `640px` / `714px`, item terakhir tampil di dalam container), heading `Transaksi Terbaru` tetap terlihat (`opacity: 1`), label `Semua transaksi` terlihat saat di atas (`opacity: 1`), memudar saat scroll (`opacity: 0`), dan muncul kembali saat kembali ke atas.
+  - **Chevron Input Tanggal vs Periode Analisis**:
+    - Referensi `Periode Analisis` (`Statistics.tsx`): `13x13`, `stroke-width: 2.2`, `rightOffset: 10px`, `verticalCenterDiff: 0px`, `paddingRight: 28px`.
+    - Input `Tanggal` (`TransactionModal.tsx`) pada desktop & mobile: `13x13`, `stroke-width: 2.2`, `rightOffset: 10px`, `verticalCenterDiff: 0px`, `paddingRight: 28px`, perubahan nilai tanggal (`2026-11-15`) berjalan normal.
+    - Input `Tanggal Mutasi` (`Goals.tsx`) pada desktop & mobile: `13x13`, `stroke-width: 2.2`, `rightOffset: 10px`, `verticalCenterDiff: 0px`, `paddingRight: 28px`, perubahan nilai tanggal (`2026-11-20`) berjalan normal.
+  - **Responsif & Console**: `docOverflowX: false` di seluruh halaman yang diuji pada desktop & mobile, serta `0` console errors dan `0` page errors.
+  - **Keamanan Data**: Tidak ada perubahan pada skema IndexedDB, LocalStorage, CRUD transaksi, kalkulasi saldo, statistik, anggaran, maupun fitur backup/restore. Tidak ada commit, push, maupun deploy ke Vercel.
+
+---
+
+## Redesign Saldo + Chevron
+- [x] 1a. Tambah style kartu (gradient/shadow/glass) di index.css atau via Tailwind — Menambahkan `.hero-petrol-card` dan `.glass-eye-btn` di `src/index.css`
+- [x] 1b. Ubah JSX kartu Sisa Saldo Tersedia di Dashboard.tsx (wave SVG, label, nominal, tombol mata, chip dompet, waktu update) — Memperbarui `#balance-card` di `src/components/Dashboard.tsx` dengan wave SVG, layout atas/bawah, glass eye button, chip dompet, dan jam pembaruan real
+- [x] 1c. Edge case: angka besar, saldo disembunyikan, lebar 360px — Menambahkan `balanceFontSizeClass` responsif, `min-w-0 truncate`, dan prefix `-Rp` saat negatif (tersembunyi tetap `Rp ••••••••`) di `src/components/Dashboard.tsx`
+- [x] 2a. Audit chevron di Goals.tsx (+ TransactionModal.tsx) dan referensi pola chevron halaman lain — Pola referensi di `Statistics.tsx` (Periode Analisis), `Goals.tsx` (Periode Budget & Tanggal Mutasi), dan `TransactionModal.tsx` (Tanggal) memakai `<div className="relative">` + `appearance-none` + `pr-7` + `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`. Di `Goals.tsx` modal `Atur Budget Baru` (`Kategori Pengeluaran`, baris 1014), `<select>` masih native tanpa `appearance-none` dan tanpa `<ChevronDown>`, sehingga panah browser menempel ke tepi kanan. (`TransactionModal.tsx` pemilih kategori memakai tombol chip grid; `Dari Dompet`/`Ke Dompet` dibiarkan karena aturan perubahan minimal & terisolasi).
+- [x] 2b. Perbaiki chevron Kategori Pengeluaran agar sama dengan pola halaman lain — Membungkus `<select>` `Kategori Pengeluaran` di `src/components/Goals.tsx` dengan `<div className="relative">`, menambahkan `appearance-none pl-2.5 pr-7 py-2.5`, dan `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`
+- [x] 2c. Cek konsistensi chevron lain di alur Atur Target Baru — Seluruh chevron di `src/components/Goals.tsx` (`Periode Budget`, `Kategori Pengeluaran`, `Tanggal Mutasi`, dan `ChevronRight` daftar target) sudah konsisten dengan pola halaman lain (`Statistics.tsx`, `TransactionModal.tsx`); tidak ada penyimpangan lain di form `Buat Target Impian Baru`.
+- [x] 3. Jalankan npm run lint dan npm run build tanpa error — `npm run lint` (`tsc --noEmit`) dan `npm run build` (`vite build`) lulus dengan exit code 0 (`dist/assets/index-pIn24bN0.css` 46.55 kB, `dist/assets/index-Cv8ST9NI.js` 723.84 kB)
+
+
