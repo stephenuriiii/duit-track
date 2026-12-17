@@ -324,4 +324,15 @@ Semua tahapan pekerjaan redesign tampilan telah **SELESAI (100%)** dan diverifik
 - [x] 2c. Cek konsistensi chevron lain di alur Atur Target Baru — Seluruh chevron di `src/components/Goals.tsx` (`Periode Budget`, `Kategori Pengeluaran`, `Tanggal Mutasi`, dan `ChevronRight` daftar target) sudah konsisten dengan pola halaman lain (`Statistics.tsx`, `TransactionModal.tsx`); tidak ada penyimpangan lain di form `Buat Target Impian Baru`.
 - [x] 3. Jalankan npm run lint dan npm run build tanpa error — `npm run lint` (`tsc --noEmit`) dan `npm run build` (`vite build`) lulus dengan exit code 0 (`dist/assets/index-pIn24bN0.css` 46.55 kB, `dist/assets/index-Cv8ST9NI.js` 723.84 kB)
 
+---
+
+## Perbaikan Chevron Dompet
+- [x] 1. Catat pola chevron referensi (Kategori Pengeluaran): ukuran, stroke, warna, posisi, padding kanan — Di `src/components/Goals.tsx:1014-1030`: wrapper `<div className="relative">`, `<select>` dengan `appearance-none pl-2.5 pr-7 py-2.5` (`pr-7` = 28px), ikon `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`.
+- [x] 2. Temukan semua field "Dari Dompet" dan "Ke Dompet" (daftar file + baris) — Ditemukan di `src/components/TransactionModal.tsx:312-327` ("Dari Dompet", `<select>` baris 317) dan `src/components/TransactionModal.tsx:328-343` ("Ke Dompet", `<select>` baris 333). Pencarian seluruh `src/` tidak menemukan field dropdown "Dari Dompet"/"Ke Dompet" lain maupun `<select>` lain selain `Goals.tsx` (`791`, `803`, `1015`) dan `Statistics.tsx` (`315`, `327`) yang sudah sesuai referensi.
+- [x] 3. Perbaiki chevron "Dari Dompet" — Membungkus `<select>` `Dari Dompet` di `src/components/TransactionModal.tsx` dengan `<div className="relative">`, menambahkan `appearance-none truncate pl-2.5 pr-7 py-2.5 cursor-pointer`, dan `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`
+- [x] 4. Perbaiki chevron "Ke Dompet" — Membungkus `<select>` `Ke Dompet` di `src/components/TransactionModal.tsx` dengan `<div className="relative">`, menambahkan `appearance-none truncate pl-2.5 pr-7 py-2.5 cursor-pointer`, dan `<ChevronDown size={13} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]" aria-hidden="true" />`
+- [x] 5. Cek kemunculan lain di file lain (Goals.tsx, Profile.tsx, dll) — Seluruh `src/` diperiksa (`Goals.tsx`, `Profile.tsx`, `History.tsx`, `Statistics.tsx`, `Dashboard.tsx`, `App.tsx`); tidak ada dropdown dompet/lain yang menyimpang (`Goals.tsx:791,803,1015` dan `Statistics.tsx:315,327` sudah memakai pola `right-2.5` + `pr-7` + `ChevronDown size={13}`).
+- [x] 6. Jalankan npm run lint dan npm run build tanpa error — `npm run lint` (`tsc --noEmit`) dan `npm run build` (`vite build`) lulus dengan exit code 0 (`dist/assets/index-pIn24bN0.css` 46.55 kB, `dist/assets/index-B1i8B0yr.js` 724.37 kB)
+
+
 

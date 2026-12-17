@@ -314,15 +314,23 @@ export default function TransactionModal({
                   <label className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider flex items-center gap-1">
                     <WalletIcon size={12} /> Dari Dompet
                   </label>
-                  <select
-                    value={walletId}
-                    onChange={e => setWalletId(e.target.value)}
-                    className="w-full text-xs p-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
-                  >
-                    {wallets.map(w => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={walletId}
+                      onChange={e => setWalletId(e.target.value)}
+                      className="w-full appearance-none truncate text-xs pl-2.5 pr-7 py-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
+                    >
+                      {wallets.map(w => (
+                        <option key={w.id} value={w.id}>{w.name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2.2}
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               )}
               {(activeTab === 'income' || activeTab === 'transfer') && (
@@ -330,15 +338,23 @@ export default function TransactionModal({
                   <label className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider flex items-center gap-1">
                     <WalletIcon size={12} /> Ke Dompet
                   </label>
-                  <select
-                    value={activeTab === 'transfer' ? toWalletId : walletId}
-                    onChange={e => activeTab === 'transfer' ? setToWalletId(e.target.value) : setWalletId(e.target.value)}
-                    className="w-full text-xs p-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
-                  >
-                    {wallets.map(w => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={activeTab === 'transfer' ? toWalletId : walletId}
+                      onChange={e => activeTab === 'transfer' ? setToWalletId(e.target.value) : setWalletId(e.target.value)}
+                      className="w-full appearance-none truncate text-xs pl-2.5 pr-7 py-2.5 bg-white border border-[var(--color-border)] rounded-xl font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
+                    >
+                      {wallets.map(w => (
+                        <option key={w.id} value={w.id}>{w.name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2.2}
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-primary)]"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               )}
             </div>
